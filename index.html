@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EDIT: your name and role -->
+<title>Beket Fikiru · YouTube video editor</title>
+<meta name="description" content="Beket Fikiru, YouTube video editor. Long-form videos that keep people watching: showreel, selected edits and contact.">
+<meta name="theme-color" content="#E8E5DF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141414'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%23FF4F1A'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F4F2EE; --stage: #E8E5DF; --ink: #141414; --muted: #9A968E; --accent: #FF4F1A;
+    --hair: rgba(154,150,142,.22); --ghost: #DDD9D2;
+    --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { width: min(1120px, 100% - 48px); margin: 0 auto; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  /* header */
+  header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--stage) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: box-shadow .3s ease; }
+  header.scrolled { box-shadow: 0 1px 0 var(--hair); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; text-decoration: none; }
+  .mark { width: 28px; height: 28px; border-radius: 9px; background: var(--ink); position: relative; flex: none; }
+  .mark::after { content: ""; position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  nav { display: flex; align-items: center; gap: 26px; font-size: 14.5px; }
+  nav a { text-decoration: none; color: #55524C; }
+  nav a:hover { color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: var(--bg) !important; text-decoration: none; font-weight: 600; border-radius: 999px; padding: 13px 22px; font-size: 15px; border: 0; cursor: pointer; font-family: var(--font); transition: transform .15s ease, box-shadow .2s ease; box-shadow: 0 8px 22px -10px rgba(0,0,0,.45); }
+  .pill:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -10px rgba(0,0,0,.5); }
+  .pill:active { transform: scale(.97); }
+  .pill.small { padding: 9px 16px; font-size: 13.5px; }
+  .ghost-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink); transition: background .2s ease; }
+  .ghost-btn:hover { background: rgba(0,0,0,.05); }
+  .ghost-btn .arr { transition: transform .25s var(--ease); }
+  .ghost-btn:hover .arr { transform: translateX(3px); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 56px 0 104px; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(40px, 5.4vw, 66px); line-height: 1.02; letter-spacing: -.025em; margin: 18px 0 20px; }
+  h1 span, h2 span { color: var(--muted); font-weight: 300; }
+  .lede { font-size: 18.5px; line-height: 1.55; color: #5E5A53; max-width: 30em; margin: 0 0 30px; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .meta { margin-top: 22px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .meta b { color: #6E6A62; font-weight: 600; }
+  .meta a { text-decoration: none; }
+  .meta a:hover b { color: var(--ink); }
+
+  /* the portrait card (same card language as the radio) */
+  .stagecol { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .ambient { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); pointer-events: none; user-select: none; z-index: 0;
+             font-family: var(--display); font-weight: 200; color: #E1DDD6; font-size: min(34vw, 480px); line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+  .ambient i { display: inline-block; font-style: normal; will-change: transform; }
+  .card { position: relative; z-index: 1; width: 372px; max-width: 100%; background: var(--bg); border-radius: 24px; padding: 18px 18px 20px; box-shadow: 0 30px 60px -24px rgba(40,30,20,.35), 0 2px 6px rgba(0,0,0,.05); transition: transform .6s var(--ease), box-shadow .6s var(--ease); transform-style: preserve-3d; }
+  .c-head { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 6px; margin-bottom: 14px; }
+  .c-head .w { font-size: 17px; font-weight: 600; }
+  .knobs { display: flex; gap: 8px; }
+  .knob { width: 16px; height: 16px; border: 1.2px solid var(--muted); border-radius: 50%; position: relative; transition: transform .38s cubic-bezier(.34,1.56,.64,1); }
+  .knob::after { content: ""; position: absolute; left: 50%; top: 2px; width: 1.4px; height: 5px; margin-left: -.7px; background: var(--ink); border-radius: 1px; }
+  .knob:nth-child(1) { transform: rotate(-90deg); } .knob:nth-child(2) { transform: rotate(-45deg); } .knob:nth-child(4) { transform: rotate(45deg); }
+  .card:hover .knob { transform: rotate(0deg) !important; }
+  .photo { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #E3DFD8; }
+  .photo svg, .photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .photo img { object-fit: cover; filter: grayscale(1) contrast(1.04); transition: transform 1.2s var(--ease); }
+  .card:hover .photo img, .card:hover .photo svg { transform: scale(1.02); }
+  .photo svg { transition: transform 1.2s var(--ease); }
+  .ph-tag { position: absolute; left: 12px; bottom: 12px; display: none; align-items: center; gap: 8px; background: rgba(244,242,238,.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 999px; padding: 6px 12px 6px 10px; font-size: 11.5px; font-weight: 600; color: #55524C; }
+  .ph-tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .photo.nophoto .ph-tag { display: inline-flex; }
+  .c-foot { display: flex; align-items: center; justify-content: space-between; margin: 16px 6px 0; }
+  .status { display: flex; align-items: center; gap: 9px; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; color: var(--muted); }
+  .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .2; } }
+  .chip { background: rgba(0,0,0,.06); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; font-weight: 500; }
+  .hint { position: relative; z-index: 1; margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+
+  /* sections */
+  section { padding: 96px 0; }
+  .light { background: var(--bg); }
+  h2 { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -.02em; line-height: 1.08; margin: 14px 0 16px; }
+  .sub { font-size: 17.5px; line-height: 1.6; color: #625E57; max-width: 36em; margin: 0; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+
+  /* work */
+  /* showreel: one big 16:9 screen in the card style */
+  .featured { display: grid; grid-template-columns: 1.35fr .65fr; gap: 44px; align-items: center; background: #ECE9E3; border-radius: 26px; padding: 18px 44px 18px 18px; margin-top: 48px; }
+  .featured h3 { font-family: var(--display); font-size: 30px; font-weight: 600; letter-spacing: -.015em; margin: 12px 0 10px; }
+  .featured p { margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #625E57; max-width: 30em; }
+  .reel { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #161616; box-shadow: 0 30px 60px -28px rgba(40,30,20,.45); }
+  .reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .reel .slate { position: absolute; inset: 0; display: none; color: #EDEAE4; }
+  .reel.novideo .slate { display: block; }
+  .slate .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--display); font-weight: 200; font-size: clamp(64px, 11vw, 150px); letter-spacing: -.03em; color: rgba(237,234,228,.08); white-space: nowrap; }
+  .slate .playbtn { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--bg); color: var(--ink); display: grid; place-items: center; transition: transform .4s var(--ease); }
+  .featured:hover .slate .playbtn { transform: scale(1.06); }
+  .slate .tl { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; align-items: center; gap: 12px; font: 600 11px var(--font); letter-spacing: .14em; color: rgba(237,234,228,.6); }
+  .slate .bar { flex: 1; height: 2px; background: rgba(237,234,228,.16); border-radius: 2px; position: relative; overflow: hidden; }
+  .slate .bar i { position: absolute; inset: 0 auto 0 0; width: 34%; background: var(--accent); }
+  .slate .rec { position: absolute; left: 18px; top: 16px; display: flex; align-items: center; gap: 8px; font: 600 10.5px var(--font); letter-spacing: .16em; color: rgba(237,234,228,.75); }
+  .slate .rec .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  .slate .tag { position: absolute; right: 16px; top: 13px; background: rgba(255,255,255,.1); border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 600; color: rgba(237,234,228,.8); }
+  /* project thumbnails */
+  .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #DCD8D0; margin-bottom: 18px; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  a.feat:hover .thumb img { transform: scale(1.04); }
+  .thumb .tri { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(244,242,238,.92); display: grid; place-items: center; transition: transform .35s var(--ease); }
+  a.feat:hover .thumb .tri { transform: scale(1.1); }
+  .thumb .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(20,20,20,.75); color: #EDEAE4; border-radius: 6px; padding: 2px 7px; font-size: 11.5px; font-weight: 600; }
+  .feat .kind { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .tags { list-style: none; padding: 0; margin: 0 0 26px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { background: rgba(0,0,0,.06); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 500; color: #55524C; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+  .feat { background: #ECE9E3; border-radius: 20px; padding: 24px 22px 22px; display: flex; flex-direction: column; text-decoration: none; transition: transform .35s var(--ease), background .35s ease; }
+  a.feat:hover { transform: translateY(-3px); background: #E6E2DB; }
+  .feat .n { font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1; letter-spacing: -.02em; color: var(--muted); }
+  .feat h3 { font-size: 17px; margin: 22px 0 6px; font-weight: 600; }
+  .feat .kind + h3 { margin-top: 8px; }
+  .feat p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; color: #6A665F; }
+  .feat .go { margin-top: auto; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .feat .go .arr { transition: transform .25s var(--ease); }
+  a.feat:hover .go .arr { transform: translateX(3px); }
+  .feat.ph { background: transparent; border: 1.5px dashed #D3CEC6; }
+
+  /* showcase: YouTube cards, filters and the player */
+  .reel .slate { border: 0; padding: 0; margin: 0; width: 100%; font: inherit; cursor: pointer; background: #161616; text-align: left; }
+  .reel .slate .yt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; transition: transform 1.2s var(--ease), opacity .4s ease; }
+  .featured:hover .slate .yt { transform: scale(1.02); opacity: 1; }
+  .reel.yt-on .slate .big, .reel.yt-on .slate .tl { display: none; }
+  .reel.yt-on .slate .tag { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 0; }
+  .filters:empty { display: none; }
+  .filters button { border: 0; cursor: pointer; font: 500 14px var(--font); background: #ECE9E3; color: #55524C; border-radius: 999px; padding: 9px 16px; transition: background .2s ease, color .2s ease; }
+  .filters button:hover { background: #E3DFD8; color: var(--ink); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .grid.videos { grid-template-columns: repeat(3, 1fr); margin-top: 14px; }
+  .filters:not(:empty) + .grid.videos { margin-top: 18px; }
+  .grid.videos .feat[hidden] { display: none; }
+  .grid.videos .feat { cursor: pointer; }
+  .player { border: 0; padding: 0; background: var(--bg); border-radius: 24px; width: min(1000px, calc(100% - 32px)); overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); }
+  .player::backdrop { background: rgba(20,20,20,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .player[open] { animation: pop .45s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  .player .frame { aspect-ratio: 16 / 9; background: #000; }
+  .player.tall .frame { aspect-ratio: 9 / 16; max-height: 76vh; margin: 0 auto; }
+  .player.tall { width: auto; }
+  .player iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .pbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px 16px 24px; flex-wrap: wrap; }
+  .ptitle { font-size: 17px; font-weight: 600; margin-top: 4px; }
+  .pbar .cta { gap: 4px; }
+  .shots { display: flex; justify-content: center; }
+  .shots img { width: 300px; max-width: 70%; height: auto; border-radius: 24px; box-shadow: 0 30px 60px -28px rgba(40,30,20,.4); }
+  /* about */
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 15px 0; border-bottom: 1px solid var(--hair); font-size: 15px; vertical-align: top; }
+  td:first-child { width: 38%; color: var(--muted); }
+  kbd { font: 600 12.5px var(--font); background: #ECE9E3; border-radius: 7px; padding: 4px 9px; margin-right: 4px; box-shadow: inset 0 -1.5px 0 rgba(0,0,0,.08); }
+  .light kbd { background: var(--stage); }
+
+  /* skills */
+  ul.lists { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.lists li { background: #ECE9E3; border-radius: 999px; padding: 9px 16px; font-size: 14.5px; transition: background .2s ease; }
+  ul.lists li:hover { background: #E3DFD8; }
+  ul.lists li.ph { background: transparent; border: 1.5px dashed #D3CEC6; color: var(--muted); }
+  .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 48px; }
+  .groups.two { grid-template-columns: repeat(2, 1fr); }
+  .groups .feat ul.lists { margin-top: 14px; }
+  .groups .feat ul.lists li { background: var(--bg); font-size: 13.5px; padding: 7px 13px; }
+
+  /* contact */
+  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 44px; }
+  .box { background: var(--bg); border-radius: 22px; padding: 28px; }
+  .box h3 { margin: 10px 0 8px; font-size: 20px; }
+  .box p { margin: 0 0 20px; color: #6A665F; line-height: 1.55; font-size: 15px; }
+  .code { display: flex; align-items: center; gap: 10px; background: var(--ink); color: #EDEAE4; border-radius: 14px; padding: 14px 14px 14px 18px; font: 13.5px/1.4 "Cascadia Mono", Consolas, ui-monospace, monospace; }
+  .code code { flex: 1; overflow-x: auto; white-space: nowrap; }
+  .copy { border: 0; background: rgba(255,255,255,.12); color: #EDEAE4; border-radius: 9px; padding: 7px 11px; font: 600 12.5px var(--font); cursor: pointer; }
+  .copy:hover { background: rgba(255,255,255,.2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a { background: #ECE9E3; border-radius: 999px; padding: 9px 15px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s ease; }
+  .links a:hover { background: #E3DFD8; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 22px; }
+
+  footer { padding: 46px 0 60px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+  footer a { color: #6A665F; }
+
+  /* motion: content fades up once as it scrolls in (only when JS runs) */
+  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .hero .reveal { transform: translateY(10px); }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .split, .install, .featured { grid-template-columns: 1fr; }
+    .grid, .grid.videos { grid-template-columns: repeat(2, 1fr); }
+    .groups, .groups.two { grid-template-columns: 1fr; }
+    nav a.hide-s { display: none; }
+    .hero { padding-top: 28px; }
+    .featured { padding: 14px 14px 28px; gap: 24px; }
+    .featured .txt { padding: 0 12px; }
+  }
+  @media (max-width: 520px) { .grid, .grid.videos { grid-template-columns: 1fr; } section { padding: 72px 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+    .js .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js");</script>
+<header id="top">
+  <div class="wrap">
+    <!-- EDIT: your name -->
+    <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Beket Fikiru</a>
+    <nav>
+      <a class="hide-s" href="#work">Showcase</a>
+      <a class="hide-s" href="#about">About</a>
+      <a class="hide-s" href="#skills">Skills</a>
+      <a class="pill small" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="label reveal">Portfolio</div>
+      <!-- EDIT: name, role and intro -->
+      <h1 class="reveal" style="--d:.06s">Beket Fikiru.<br><span>YouTube video editor.</span></h1>
+      <p class="lede reveal" style="--d:.12s">I edit long-form YouTube videos that keep people watching: clean pacing, clear story, and visuals that make every point land.</p>
+      <div class="cta reveal" style="--d:.18s">
+        <a class="pill" href="#contact">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12v8H2zM2.5 5l5.5 4.5L13.5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Contact
+        </a>
+        <a class="ghost-btn" href="#work">See work <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="meta reveal" style="--d:.24s"><span><b>Long-form</b> YouTube</span><span><b>Premiere Pro</b> · After Effects · Photoshop</span></div>
+    </div>
+
+    <div class="stagecol reveal" style="--d:.1s">
+      <!-- EDIT: your initials, as the giant faint letters behind the photo -->
+      <div class="ambient" id="ambient" aria-hidden="true"><i>B</i><i>F</i></div>
+      <div class="card" id="card">
+        <div class="c-head"><div class="w">Beket Fikiru</div><div class="knobs" aria-hidden="true"><i class="knob"></i><i class="knob"></i><i class="knob"></i><i class="knob"></i></div></div>
+        <figure class="photo" id="photo">
+          <!-- Placeholder illustration, shown until photo.jpg exists. Not a photo of anyone. -->
+          <svg viewBox="0 0 400 500" role="img" aria-label="Placeholder illustration: a figure in a black turtleneck, hand on chin">
+            <defs>
+              <radialGradient id="bgG" cx="30%" cy="22%" r="85%"><stop offset="0" stop-color="#F7F5F1"/><stop offset=".6" stop-color="#E6E2DB"/><stop offset="1" stop-color="#D9D4CC"/></radialGradient>
+              <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9C3B9"/><stop offset=".55" stop-color="#ADA79D"/><stop offset="1" stop-color="#7E796F"/></linearGradient>
+              <linearGradient id="hand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4BEB4"/><stop offset="1" stop-color="#8E897F"/></linearGradient>
+            </defs>
+            <rect width="400" height="500" fill="url(#bgG)"/>
+            <!-- shoulders and turtleneck -->
+            <path d="M18 500C26 420 78 384 150 368L162 326C188 340 230 340 254 326L262 368C330 382 378 420 388 500Z" fill="#141414"/>
+            <path d="M160 298C186 312 232 312 258 298L262 352C234 366 186 366 156 352Z" fill="#1D1D1D"/>
+            <path d="M163 316C190 328 230 328 258 316M161 334C190 346 232 346 260 334" stroke="#2A2A2A" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- neck and head, lit from the left -->
+            <path d="M178 262h56v44c-18 8-38 8-56 0Z" fill="#8F8A80"/>
+            <g transform="rotate(-6 206 200)">
+              <ellipse cx="140" cy="210" rx="11" ry="20" fill="#B5AFA5"/>
+              <ellipse cx="206" cy="200" rx="67" ry="86" fill="url(#skin)"/>
+              <path d="M139 196C134 132 168 104 208 104s74 26 66 96C268 160 250 140 212 136c-40-4-62 18-73 60Z" fill="#3B3934"/>
+            </g>
+            <!-- forearm in a black sleeve, rising to the chin -->
+            <path d="M96 500C120 440 150 380 176 336L214 350C196 402 176 452 166 500Z" fill="#101010"/>
+            <path d="M176 336C150 380 120 440 96 500" stroke="#2C2C2C" stroke-width="2.5" fill="none"/>
+            <!-- hand: curled fingers, thumb under the chin, index finger along the jaw -->
+            <g fill="none" stroke="url(#hand)" stroke-linecap="round">
+              <path d="M186 342C190 326 200 314 214 308" stroke-width="30"/>
+              <path d="M196 302L238 296" stroke-width="15"/>
+              <path d="M198 318L238 312" stroke-width="15"/>
+              <path d="M200 333L232 328" stroke-width="14"/>
+              <path d="M186 304C192 292 204 286 218 284" stroke-width="13"/>
+              <path d="M238 298C246 286 250 272 252 258" stroke-width="13"/>
+            </g>
+          </svg>
+          <!-- YOUR PHOTO: drop a portrait named photo.jpg next to this file (portfolio/photo.jpg).
+               It replaces the illustration automatically; if it is missing, the illustration stays. -->
+          <img src="photo.jpg" alt="Portrait of Beket Fikiru" onload="this.parentNode.classList.remove('nophoto')" onerror="this.parentNode.classList.add('nophoto');this.remove()">
+          <span class="ph-tag"><i class="dot"></i>Placeholder · add photo.jpg</span>
+        </figure>
+        <div class="c-foot">
+          <div class="status"><i class="dot"></i>REC</div>
+          <div class="chip num" id="tc" aria-hidden="true">00:00:00:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="light" id="work">
+  <div class="wrap">
+    <div class="label reveal">Showcase</div>
+    <h2 class="reveal">Videos I've worked on.<br><span>Press play.</span></h2>
+
+<!-- ======================================================================
+     YOUR VIDEOS: this is the only part you need to edit.
+     Paste any YouTube link (youtube.com/watch?v=..., youtu.be/..., or /shorts/...).
+     The thumbnail, the player and the filter buttons are made for you.
+       url     the YouTube link
+       title   the video's name
+       client  who it was for (or "" to leave out)
+       format  e.g. "Long-form", "Short-form", "Ad", "Music video": one filter button per format
+       length  optional, e.g. "12:40"
+     REEL is your showreel: a YouTube link, or "" to use showreel.mp4 from this folder.
+     Leave VIDEOS empty ([]) to show placeholder cards.
+     ====================================================================== -->
+<script>
+const REEL = "";
+const VIDEOS = [
+  // { url: "https://www.youtube.com/watch?v=VIDEO_ID", title: "Video title", client: "Client", format: "Long-form", length: "12:40" },
+  // { url: "https://youtube.com/shorts/VIDEO_ID", title: "Video title", client: "Client", format: "Short-form" },
+];
+</script>
+
+    <article class="featured reveal">
+      <figure class="reel novideo" id="reel">
+        <!-- With REEL empty, a video named showreel.mp4 next to this file plays here. -->
+        <video src="showreel.mp4" controls preload="metadata" playsinline onloadedmetadata="this.parentNode.classList.remove('novideo')" onerror="this.remove()"></video>
+        <button class="slate" id="reelPlay" type="button" aria-label="Play showreel">
+          <img class="yt" id="reelThumb" alt="" hidden>
+          <span class="big" aria-hidden="true">Showreel</span>
+          <span class="rec"><i class="dot"></i>REEL</span>
+          <span class="tag" id="reelTag">Placeholder · add your reel</span>
+          <span class="playbtn"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M5 2 20 12 5 22Z" fill="currentColor"/></svg></span>
+          <span class="tl" aria-hidden="true"><span class="num">00:00</span><span class="bar"><i></i></span><span class="num">--:--</span></span>
+        </button>
+      </figure>
+      <div class="txt">
+        <div class="label">Showreel</div>
+        <h3>The reel</h3>
+        <p>A minute or two of your best cuts. Say what's in it: formats, clients, the kind of pacing you're known for.</p>
+        <a class="pill" href="#contact">Work with me</a>
+      </div>
+    </article>
+
+    <div class="filters" id="filters" role="toolbar" aria-label="Filter videos"></div>
+    <div class="grid videos" id="videos"></div>
+  </div>
+</section>
+
+<dialog class="player" id="player" aria-label="Video player">
+  <div class="frame"><iframe id="playerFrame" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <div class="pbar"><div><div class="kind" id="playerKind"></div><div class="ptitle" id="playerTitle"></div></div><div class="cta"><a class="ghost-btn" id="playerLink" target="_blank" rel="noopener">YouTube <span class="arr" aria-hidden="true">↗</span></a><button class="pill small" id="playerClose" type="button">Close</button></div></div>
+</dialog>
+
+<section id="about">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="label">About</div>
+      <h2>A little about me.<br><span>The short version.</span></h2>
+      <!-- EDIT: a short paragraph about you -->
+      <p class="sub">A few sentences about you: how you got into editing, the videos you love cutting, and what you're looking for next. Keep it as short and plain as the rest of the page.</p>
+    </div>
+    <div class="reveal" style="--d:.08s">
+      <!-- EDIT: quick facts -->
+      <table aria-label="Quick facts">
+        <tr><td>Based in</td><td>Your city, country</td></tr>
+        <tr><td>Formats</td><td>Long-form YouTube</td></tr>
+        <tr><td>Currently</td><td>What you're editing now</td></tr>
+        <tr><td>Languages</td><td>The languages you speak</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="skills">
+  <div class="wrap">
+    <div class="label reveal">Skills &amp; tools</div>
+    <h2 class="reveal">What I work with.<br><span>Day to day.</span></h2>
+    <!-- EDIT: your skills, grouped. Remove the "ph" class once they're real. -->
+    <div class="groups two">
+      <div class="feat reveal"><div class="label">Formats</div><ul class="lists"><li>Long-form YouTube</li></ul></div>
+      <div class="feat reveal" style="--d:.06s"><div class="label">Tools</div><ul class="lists"><li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="label reveal">Contact</div>
+    <h2 class="reveal">Send me your footage.<br><span>Say hello.</span></h2>
+    <p class="sub reveal">Got footage, a brief or just a question? The quickest ways to reach me are below.</p>
+    <div class="install">
+      <div class="box reveal">
+        <div class="label">Write</div>
+        <h3>Email</h3>
+        <p>For projects, rates and availability.</p>
+        <!-- EDIT: put your email here (or delete this box) -->
+        <div class="code"><code id="mail">you@example.com</code><button class="copy" id="copy">Copy</button></div>
+      </div>
+      <div class="box reveal" style="--d:.06s">
+        <div class="label">Message</div>
+        <h3>WhatsApp &amp; socials</h3>
+        <p>The fastest way to reach me is a message.</p>
+        <!-- EDIT: your links. WhatsApp: https://wa.me/ + your number with country code, digits only -->
+        <a class="pill" id="wa" href="#"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.6 2.3A7.9 7.9 0 0 0 1.2 11.8L0 16l4.3-1.1A7.9 7.9 0 0 0 16 8a7.8 7.8 0 0 0-2.4-5.7ZM8 14.5a6.5 6.5 0 0 1-3.3-.9l-.2-.1-2.6.7.7-2.5-.2-.3A6.6 6.6 0 1 1 8 14.5Zm3.6-4.9c-.2-.1-1.2-.6-1.4-.6-.2-.1-.3-.1-.4.1l-.6.8c-.1.1-.2.1-.4 0a5.4 5.4 0 0 1-2.7-2.3c-.2-.3.2-.3.6-1 .1-.1 0-.2 0-.3l-.6-1.5c-.2-.4-.3-.3-.4-.3h-.4a.8.8 0 0 0-.6.3 2.4 2.4 0 0 0-.7 1.8 4.2 4.2 0 0 0 .9 2.2 9.5 9.5 0 0 0 3.6 3.2c1.4.6 1.9.6 2.6.5.4-.1 1.2-.5 1.4-1 .2-.5.2-.9.1-1l-.4-.2Z"/></svg>Message on WhatsApp</a>
+        <div class="links" style="margin-top:14px"><a href="#">Instagram</a><a href="#">LinkedIn</a><a href="#">X</a></div>
+      </div>
+    </div>
+    <p class="note reveal">Tip: press <kbd>W</kbd> for the showcase, <kbd>A</kbd> for about, <kbd>S</kbd> for skills and <kbd>C</kbd> for contact.</p>
+  </div>
+</section>
+<section class="light" id="hobby">
+  <div class="wrap split">
+    <div class="shots reveal"><img src="screenshot.png" alt="Windows Minimal Radio playing Lush from Global picks" loading="lazy" width="429" height="729"></div>
+    <div class="reveal" style="--d:.08s">
+      <div class="label">Off the clock</div>
+      <h2>I also make things.<br><span>Just for fun.</span></h2>
+      <p class="sub">Windows Minimal Radio is a free, open-source internet radio app I made for Windows: an FM-style dial, stations from 40+ countries, and a tiny island player that stays on top. Same love for clean, minimal design, just in a different medium.</p>
+      <div class="cta" style="margin-top:28px">
+        <a class="pill" href="https://mrbeki-f.github.io/windows-minimal-radio/">See the app</a>
+        <a class="ghost-btn" href="https://github.com/mrbeki-f/windows-minimal-radio">Source on GitHub <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span class="num" id="year">2026</span> Beket Fikiru</span>
+    <span><a href="#work">Showcase</a> · <a href="#contact">Contact</a> · <a href="#hobby">Off the clock</a> · <a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("year").textContent = new Date().getFullYear();
+
+  // header hairline once the page scrolls
+  const header = document.querySelector("header");
+  const onScroll = () => header.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // ---- showcase: build cards from VIDEOS, play YouTube in a lightbox ----
+  const ytId = u => { const m = /(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : null; };
+  const isShort = u => /\/shorts\//.test(u || "");
+  const thumbOf = id => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const tri = '<span class="tri"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="#141414"/></svg></span>';
+  const player = $("player"), frame = $("playerFrame");
+  function play(v) {
+    const id = ytId(v.url); if (!id) return;
+    frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+    $("playerTitle").textContent = v.title || "";
+    $("playerKind").className = "kind"; $("playerKind").textContent = [v.format, v.client].filter(Boolean).join(" · ");
+    $("playerLink").href = v.url;
+    player.classList.toggle("tall", isShort(v.url));
+    if (player.showModal) player.showModal(); else open(v.url, "_blank");
+  }
+  const closePlayer = () => player.close();
+  $("playerClose").onclick = closePlayer;
+  player.addEventListener("click", e => { if (e.target === player) closePlayer(); });
+  player.addEventListener("close", () => { frame.src = "about:blank"; });
+
+  const list = (typeof VIDEOS !== "undefined" ? VIDEOS : []).filter(v => ytId(v.url));
+  const grid = $("videos");
+  if (!list.length) {
+    grid.innerHTML = [0, 1, 2].map(i => '<div class="feat ph"><div class="thumb">' + tri + '<span class="dur num">0:00</span></div><div class="kind">Format · Client</div><h3>Video title</h3><p>Add YouTube links to the VIDEOS list in index.html and they appear here.</p></div>').join("");
+  } else {
+    list.forEach((v, i) => {
+      const a = document.createElement("a");
+      a.className = "feat reveal"; a.href = v.url; a.style.setProperty("--d", (i % 3) * .06 + "s"); a.dataset.format = v.format || "";
+      a.innerHTML = '<div class="thumb"><img src="' + thumbOf(ytId(v.url)) + '" alt="" loading="lazy">' + tri + (v.length ? '<span class="dur num">' + esc(v.length) + '</span>' : "") + '</div>'
+        + '<div class="kind">' + esc([v.format, v.client].filter(Boolean).join(" · ")) + '</div><h3>' + esc(v.title || "Untitled") + '</h3>'
+        + '<div class="go">Watch <span class="arr" aria-hidden="true">→</span></div>';
+      a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); play(v); });
+      grid.append(a);
+    });
+    const formats = [...new Set(list.map(v => v.format).filter(Boolean))];
+    if (formats.length > 1) {
+      const bar = $("filters");
+      ["All", ...formats].forEach((f, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = f; b.setAttribute("aria-pressed", i === 0);
+        b.onclick = () => {
+          bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+          grid.querySelectorAll(".feat").forEach(c => { c.hidden = f !== "All" && c.dataset.format !== f; });
+        };
+        bar.append(b);
+      });
+    }
+  }
+
+  // showreel: a YouTube link in REEL wins, then showreel.mp4, then the placeholder
+  const reel = $("reel"), reelId = typeof REEL !== "undefined" ? ytId(REEL) : null;
+  if (reelId) {
+    reel.querySelector("video")?.remove();
+    reel.classList.add("novideo", "yt-on");
+    const t = $("reelThumb"); t.src = "https://i.ytimg.com/vi/" + reelId + "/maxresdefault.jpg"; t.hidden = false;
+    t.onerror = () => { t.onerror = null; t.src = thumbOf(reelId); };
+    $("reelPlay").onclick = () => play({ url: REEL, title: "Showreel", format: "Showreel" });
+  } else {
+    $("reelPlay").onclick = () => { const v = reel.querySelector("video"); if (v && !reel.classList.contains("novideo")) v.play(); };
+  }
+
+  // fade content up as it comes into view
+  const items = document.querySelectorAll(".reveal");
+  if (calm || !("IntersectionObserver" in window)) items.forEach(el => el.classList.add("in"));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(el => io.observe(el));
+  }
+
+  // the portrait card leans gently toward the pointer; the giant initials drift the other way
+  const card = $("card"), amb = $("ambient"), col = document.querySelector(".stagecol");
+  if (!calm && matchMedia("(hover: hover)").matches) {
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const step = () => {
+      x += (tx - x) * .08; y += (ty - y) * .08;
+      card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+      [...amb.children].forEach((c, i) => c.style.transform = `translate(${-x * (14 + i * 10)}px, ${-y * (10 + i * 6)}px)`);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .001 ? requestAnimationFrame(step) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+    document.querySelector(".hero").addEventListener("pointermove", e => {
+      const r = col.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width))); ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height)));
+      kick();
+    });
+    document.querySelector(".hero").addEventListener("pointerleave", () => { tx = ty = 0; kick(); });
+  }
+
+  // a running timecode on the portrait card, 24 fps (stays still when motion is reduced)
+  const tc = $("tc"), t0 = performance.now(), p2 = n => String(n).padStart(2, "0");
+  const runTc = now => {
+    const f = Math.max(0, Math.floor((now - t0) / (1000 / 24))), sec = Math.floor(f / 24);
+    tc.textContent = p2(Math.floor(sec / 3600)) + ":" + p2(Math.floor(sec / 60) % 60) + ":" + p2(sec % 60) + ":" + p2(f % 24);
+    requestAnimationFrame(runTc);
+  };
+  if (!calm) requestAnimationFrame(runTc);
+
+  // copy email
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("mail").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select it"; }
+    setTimeout(() => $("copy").textContent = "Copy", 1600);
+  };
+
+  // keyboard shortcuts, like the radio
+  const keys = { w: "work", a: "about", s: "skills", c: "contact" };
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+    const id = keys[e.key.toLowerCase()];
+    if (id) { $(id).scrollIntoView({ behavior: calm ? "auto" : "smooth" }); }
+  });
+})();
+</script>
+</body>
+</html>

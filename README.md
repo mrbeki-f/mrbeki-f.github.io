@@ -1,0 +1,28 @@
+# Portfolio
+
+A one-page video editor portfolio. It's a single file, `index.html`, with no build step: open it in a browser.
+
+## Add your videos (YouTube)
+
+In `index.html`, search for **YOUR VIDEOS** and add one line per video:
+
+```js
+const REEL = "https://www.youtube.com/watch?v=YOUR_REEL_ID";
+const VIDEOS = [
+  { url: "https://www.youtube.com/watch?v=VIDEO_ID", title: "Video title", client: "Client", format: "Long-form", length: "12:40" },
+  { url: "https://youtube.com/shorts/VIDEO_ID", title: "Video title", client: "Client", format: "Short-form" },
+];
+```
+
+- Any YouTube link works: `watch?v=`, `youtu.be/`, or `/shorts/`. Shorts open in a tall player.
+- Thumbnails come from YouTube automatically.
+- Each different `format` gets its own filter button.
+- With `REEL` left as `""`, a `showreel.mp4` file in this folder plays instead.
+
+## Add your photo
+
+Drop your portrait into this folder as **`photo.jpg`**. It replaces the illustrated placeholder automatically and is shown in black and white. A portrait shape (4:5) works best.
+
+## Edit the rest
+
+Search `index.html` for `EDIT:` comments to find your name, role, intro, about, skills, email and links.
