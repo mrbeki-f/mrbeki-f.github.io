@@ -276,7 +276,8 @@
   html.dark .light kbd { background: #262625; }
   html.dark .pill:hover { box-shadow: 0 12px 26px -10px rgba(0,0,0,.9); }
   @media (max-width: 900px) {
-    .hero .wrap, .split, .install, .featured { grid-template-columns: 1fr; }
+    .hero .wrap, .split, .install, .featured { grid-template-columns: minmax(0, 1fr); }
+    .card { width: min(372px, 100%); margin-inline: auto; }
     .grid { grid-template-columns: repeat(2, 1fr); }
     .track .feat { width: min(78vw, 300px); }
     .track .main { width: min(86vw, 440px); }
