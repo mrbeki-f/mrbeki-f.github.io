@@ -155,7 +155,7 @@
   .main .playbtn { position: absolute; z-index: 1; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(244,242,238,.94); color: var(--ink); display: grid; place-items: center; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: transform .4s var(--ease); }
   .main:hover .playbtn { transform: scale(1.08); }
   .main .rec { position: absolute; z-index: 1; left: 16px; top: 14px; display: flex; align-items: center; gap: 8px; font: 600 10.5px var(--font); letter-spacing: .16em; color: rgba(255,255,255,.9); }
-  .main .rec .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  .main .rec .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
   .main .info { padding: 20px 10px 0; display: flex; flex-direction: column; flex: 1; }
   .main h3 { font-family: var(--display); font-size: 23px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; margin: 8px 0 18px; }
   .main .go { margin-top: auto; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
@@ -165,7 +165,7 @@
   .prev { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; opacity: 0; transition: opacity .45s ease; pointer-events: none; background: transparent; }
   .playing .prev { opacity: 1; }
   .thumb .live, .reel .live { position: absolute; z-index: 2; right: 10px; top: 10px; display: flex; align-items: center; gap: 6px; background: rgba(20,20,20,.62); color: #EDEAE4; border-radius: 999px; padding: 4px 9px 4px 8px; font: 600 10px var(--font); letter-spacing: .14em; opacity: 0; transition: opacity .3s ease; }
-  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
   .playing .live { opacity: 1; }
   .player video { width: 100%; height: 100%; display: block; background: #000; }
   .player [hidden] { display: none !important; }
@@ -191,6 +191,8 @@
   /* touch screens and reduced motion: a row you swipe instead */
   .strip.swipe { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .strip.swipe::-webkit-scrollbar { display: none; }
+  .strip.drift { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .strip.drift img { -webkit-user-drag: none; }
   .strip.swipe .track { padding-inline: max(24px, (100vw - 1120px) / 2); }
   .strip.swipe .feat, .strip.swipe .main { scroll-snap-align: center; }
   .player { border: 0; padding: 0; background: var(--bg); border-radius: 24px; width: min(1000px, calc(100% - 32px)); overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); }
@@ -341,10 +343,6 @@
           <img src="photo.jpg" alt="Portrait of Beket Fikiru" onload="this.parentNode.classList.remove('nophoto')" onerror="this.parentNode.classList.add('nophoto');this.remove()">
           <span class="ph-tag"><i class="dot"></i>Placeholder · add photo.jpg</span>
         </figure>
-        <div class="c-foot">
-          <div class="status"><i class="dot"></i>REC</div>
-          <div class="chip num" id="tc" aria-hidden="true">00:00:00:00</div>
-        </div>
       </div>
     </div>
   </div>
@@ -553,33 +551,55 @@ const VIDEOS = [
   }
 
   // a row of cards that drifts sideways forever and eases to a stop while you hover it.
-  // Touch screens and reduced motion get a row you swipe instead.
+  // On phones it drifts too, and you can drag it with a finger. Reduced motion gets a row you swipe instead.
   function row(strip, track, items, build, dir, pxs) {
     items.forEach((v, i) => build(v, i, false));
-    const drift = hoverable && !calm && items.length > 0;
+    const drift = !calm && items.length > 0;
     if (!drift) { strip.classList.add("swipe"); return; }
+    strip.classList.add("drift");
     const period = () => { const c = track.children; return c[items.length].offsetLeft - c[0].offsetLeft; };
     // add copies until one period is wider than the screen, plus one more so the loop never shows a gap
     let copies = 1;
     do { items.forEach((v, i) => build(v, i, true)); copies++; } while (copies < 12 && period() * (copies - 1) < strip.clientWidth);
     items.forEach((v, i) => build(v, i, true));
+    const wrap = () => { const P = period(); x = ((x % P) - P) % P; };   // keep x between -P and 0
     let x = dir > 0 ? -period() : 0, speed = 0, target = pxs, last = 0, onScreen = false, raf = 0;
+    let dragging = false, moved = 0, lastX = 0, resumeT = 0;
     const tick = now => {
       const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
       speed += (target - speed) * Math.min(1, dt * 4);
-      x += dir * speed * dt;
-      const P = period();
-      if (dir < 0 && -x >= P) x += P;
-      if (dir > 0 && x >= 0) x -= P;
+      if (!dragging) x += dir * speed * dt;
+      wrap();
       track.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
-      raf = onScreen || speed > .5 ? requestAnimationFrame(tick) : 0;
+      raf = onScreen || speed > .5 || dragging ? requestAnimationFrame(tick) : 0;
     };
     const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
-    strip.addEventListener("mouseenter", () => { target = 0; });
-    strip.addEventListener("mouseleave", () => { target = pxs; go(); });
-    player.addEventListener("close", () => { if (!strip.matches(":hover")) target = pxs; go(); });
+    if (hoverable) {
+      strip.addEventListener("mouseenter", () => { target = 0; });
+      strip.addEventListener("mouseleave", () => { target = pxs; go(); });
+    }
+    // fingers: drag the row sideways; it starts drifting again a moment after you let go
+    strip.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") return;
+      dragging = true; moved = 0; lastX = e.clientX; target = 0; speed = 0; clearTimeout(resumeT); go();
+    });
+    strip.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); x += dx;
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false; clearTimeout(resumeT);
+      resumeT = setTimeout(() => { target = pxs; go(); }, 1200);
+    };
+    strip.addEventListener("pointerup", release);
+    strip.addEventListener("pointercancel", release);
+    // a drag is not a tap: don't open the player after one
+    strip.addEventListener("click", e => { if (moved > 8) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    player.addEventListener("close", () => { if (!(hoverable && strip.matches(":hover"))) target = pxs; go(); });
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) go(); }).observe(strip);
-    addEventListener("resize", () => { x = dir > 0 ? -period() : 0; });
+    let w = innerWidth;
+    addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; x = dir > 0 ? -period() : 0; } });   // phones fire resize when the address bar hides
   }
   const hideClone = (a, clone) => { if (clone) { a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; } };
 
@@ -639,14 +659,6 @@ const VIDEOS = [
     document.querySelector(".hero").addEventListener("pointerleave", () => { tx = ty = 0; kick(); });
   }
 
-  // a running timecode on the portrait card, 24 fps (stays still when motion is reduced)
-  const tc = $("tc"), t0 = performance.now(), p2 = n => String(n).padStart(2, "0");
-  const runTc = now => {
-    const f = Math.max(0, Math.floor((now - t0) / (1000 / 24))), sec = Math.floor(f / 24);
-    tc.textContent = p2(Math.floor(sec / 3600)) + ":" + p2(Math.floor(sec / 60) % 60) + ":" + p2(sec % 60) + ":" + p2(f % 24);
-    requestAnimationFrame(runTc);
-  };
-  if (!calm) requestAnimationFrame(runTc);
 
   // copy email
   $("copy").onclick = async () => {
