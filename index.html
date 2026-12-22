@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- EDIT: your name and role -->
 <title>Beket Fikiru · YouTube video editor</title>
-<meta name="description" content="Beket Fikiru, YouTube video editor. Long-form videos that keep people watching: showreel, selected edits and contact.">
+<meta name="description" content="Beket Fikiru, YouTube video editor. Long-form videos that keep people watching: selected videos and contact.">
 <meta name="theme-color" content="#E8E5DF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141414'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%23FF4F1A'/%3E%3C/svg%3E">
 <style>
@@ -117,7 +117,7 @@
   .thumb .tri { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(244,242,238,.92); display: grid; place-items: center; transition: transform .35s var(--ease); }
   a.feat:hover .thumb .tri { transform: scale(1.1); }
   .thumb .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(20,20,20,.75); color: #EDEAE4; border-radius: 6px; padding: 2px 7px; font-size: 11.5px; font-weight: 600; }
-  .feat .kind { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .main .kind, .feat .kind { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
   .tags { list-style: none; padding: 0; margin: 0 0 26px; display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li { background: rgba(0,0,0,.06); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 500; color: #55524C; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
@@ -132,6 +132,23 @@
   a.feat:hover .go .arr { transform: translateX(3px); }
   .feat.ph { background: transparent; border: 1.5px dashed #D3CEC6; }
 
+  /* main videos: two big screens at the top of the showcase */
+  .featgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 48px; }
+  .main { display: flex; flex-direction: column; background: #ECE9E3; border-radius: 26px; padding: 14px 14px 24px; text-decoration: none; transition: transform .45s var(--ease), background .35s ease; }
+  .main:hover { transform: translateY(-3px); background: #E6E2DB; }
+  .main .reel { box-shadow: 0 24px 50px -28px rgba(40,30,20,.5); }
+  .main .reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .main:hover .reel img { transform: scale(1.03); }
+  .main .reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.28), transparent 32%, transparent 70%, rgba(0,0,0,.25)); pointer-events: none; }
+  .main .playbtn { position: absolute; z-index: 1; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(244,242,238,.94); color: var(--ink); display: grid; place-items: center; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); transition: transform .4s var(--ease); }
+  .main:hover .playbtn { transform: scale(1.08); }
+  .main .rec { position: absolute; z-index: 1; left: 16px; top: 14px; display: flex; align-items: center; gap: 8px; font: 600 10.5px var(--font); letter-spacing: .16em; color: rgba(255,255,255,.9); }
+  .main .rec .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  .main .info { padding: 20px 10px 0; display: flex; flex-direction: column; flex: 1; }
+  .main h3 { font-family: var(--display); font-size: 23px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; margin: 8px 0 18px; }
+  .main .go { margin-top: auto; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .main .go .arr { transition: transform .25s var(--ease); }
+  .main:hover .go .arr { transform: translateX(3px); }
   /* showcase: YouTube cards, filters and the player */
   .reel .slate { border: 0; padding: 0; margin: 0; width: 100%; font: inherit; cursor: pointer; background: #161616; text-align: left; }
   .reel .slate .yt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; transition: transform 1.2s var(--ease), opacity .4s ease; }
@@ -203,6 +220,7 @@
   @media (max-width: 900px) {
     .hero .wrap, .split, .install, .featured { grid-template-columns: 1fr; }
     .grid, .grid.videos { grid-template-columns: repeat(2, 1fr); }
+    .featgrid { grid-template-columns: 1fr; }
     .groups, .groups.two { grid-template-columns: 1fr; }
     nav a.hide-s { display: none; }
     .hero { padding-top: 28px; }
@@ -316,37 +334,21 @@
        client  who it was for (or "" to leave out)
        format  e.g. "Long-form", "Short-form", "Ad", "Music video": one filter button per format
        length  optional, e.g. "12:40"
-     REEL is your showreel: a YouTube link, or "" to use showreel.mp4 from this folder.
-     Leave VIDEOS empty ([]) to show placeholder cards.
+     FEATURED are your main videos: shown big at the top of the showcase.
+     VIDEOS are the rest, in the grid below. Leave VIDEOS empty ([]) to show placeholder cards.
      ====================================================================== -->
 <script>
-const REEL = "";
+const FEATURED = [
+  { url: "https://youtu.be/hEy182-VmH0", title: "Learn 97% of Claude in Under 21 Minutes", client: "Wisdom Speaks", format: "Long-form" },
+  { url: "https://youtu.be/RrXuPVIaTZI", title: "How To Build 300+ Digital Products In Minutes (ChatGPT + Canva)", client: "Wisdom Speaks", format: "Long-form" },
+];
 const VIDEOS = [
   // { url: "https://www.youtube.com/watch?v=VIDEO_ID", title: "Video title", client: "Client", format: "Long-form", length: "12:40" },
   // { url: "https://youtube.com/shorts/VIDEO_ID", title: "Video title", client: "Client", format: "Short-form" },
 ];
 </script>
 
-    <article class="featured reveal">
-      <figure class="reel novideo" id="reel">
-        <!-- With REEL empty, a video named showreel.mp4 next to this file plays here. -->
-        <video src="showreel.mp4" controls preload="metadata" playsinline onloadedmetadata="this.parentNode.classList.remove('novideo')" onerror="this.remove()"></video>
-        <button class="slate" id="reelPlay" type="button" aria-label="Play showreel">
-          <img class="yt" id="reelThumb" alt="" hidden>
-          <span class="big" aria-hidden="true">Showreel</span>
-          <span class="rec"><i class="dot"></i>REEL</span>
-          <span class="tag" id="reelTag">Placeholder · add your reel</span>
-          <span class="playbtn"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M5 2 20 12 5 22Z" fill="currentColor"/></svg></span>
-          <span class="tl" aria-hidden="true"><span class="num">00:00</span><span class="bar"><i></i></span><span class="num">--:--</span></span>
-        </button>
-      </figure>
-      <div class="txt">
-        <div class="label">Showreel</div>
-        <h3>The reel</h3>
-        <p>A minute or two of your best cuts. Say what's in it: formats, clients, the kind of pacing you're known for.</p>
-        <a class="pill" href="#contact">Work with me</a>
-      </div>
-    </article>
+    <div class="featgrid" id="featured"></div>
 
     <div class="filters" id="filters" role="toolbar" aria-label="Filter videos"></div>
     <div class="grid videos" id="videos"></div>
@@ -498,17 +500,22 @@ const VIDEOS = [
     }
   }
 
-  // showreel: a YouTube link in REEL wins, then showreel.mp4, then the placeholder
-  const reel = $("reel"), reelId = typeof REEL !== "undefined" ? ytId(REEL) : null;
-  if (reelId) {
-    reel.querySelector("video")?.remove();
-    reel.classList.add("novideo", "yt-on");
-    const t = $("reelThumb"); t.src = "https://i.ytimg.com/vi/" + reelId + "/maxresdefault.jpg"; t.hidden = false;
-    t.onerror = () => { t.onerror = null; t.src = thumbOf(reelId); };
-    $("reelPlay").onclick = () => play({ url: REEL, title: "Showreel", format: "Showreel" });
-  } else {
-    $("reelPlay").onclick = () => { const v = reel.querySelector("video"); if (v && !reel.classList.contains("novideo")) v.play(); };
-  }
+  // main videos: the FEATURED list, shown big
+  const feats = (typeof FEATURED !== "undefined" ? FEATURED : []).filter(v => ytId(v.url));
+  const fwrap = $("featured");
+  feats.forEach((v, i) => {
+    const id = ytId(v.url), a = document.createElement("a");
+    a.className = "main reveal"; a.href = v.url; a.style.setProperty("--d", i * .08 + "s");
+    a.innerHTML = '<div class="reel"><img src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" alt="" loading="lazy">'
+      + '<span class="rec"><i class="dot"></i>' + String(i + 1).padStart(2, "0") + '</span>'
+      + '<span class="playbtn"><svg width="20" height="22" viewBox="0 0 22 24" aria-hidden="true"><path d="M5 2 20 12 5 22Z" fill="currentColor"/></svg></span></div>'
+      + '<div class="info"><div class="kind">' + esc([v.format, v.client].filter(Boolean).join(" · ")) + '</div><h3>' + esc(v.title || "Untitled") + '</h3>'
+      + '<div class="go">Watch <span class="arr" aria-hidden="true">→</span></div></div>';
+    const img = a.querySelector("img"); img.onerror = () => { img.onerror = null; img.src = thumbOf(id); };
+    a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); play(v); });
+    fwrap.append(a);
+  });
+  if (!feats.length) fwrap.remove();
 
   // fade content up as it comes into view
   const items = document.querySelectorAll(".reveal");

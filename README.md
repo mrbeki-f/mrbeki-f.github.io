@@ -7,7 +7,9 @@ A one-page video editor portfolio. It's a single file, `index.html`, with no bui
 In `index.html`, search for **YOUR VIDEOS** and add one line per video:
 
 ```js
-const REEL = "https://www.youtube.com/watch?v=YOUR_REEL_ID";
+const FEATURED = [   // your main videos, shown big at the top
+  { url: "https://youtu.be/VIDEO_ID", title: "Video title", client: "Channel", format: "Long-form" },
+];
 const VIDEOS = [
   { url: "https://www.youtube.com/watch?v=VIDEO_ID", title: "Video title", client: "Client", format: "Long-form", length: "12:40" },
   { url: "https://youtube.com/shorts/VIDEO_ID", title: "Video title", client: "Client", format: "Short-form" },
@@ -17,7 +19,7 @@ const VIDEOS = [
 - Any YouTube link works: `watch?v=`, `youtu.be/`, or `/shorts/`. Shorts open in a tall player.
 - Thumbnails come from YouTube automatically.
 - Each different `format` gets its own filter button.
-- With `REEL` left as `""`, a `showreel.mp4` file in this folder plays instead.
+- `FEATURED` videos show big at the top of the showcase; `VIDEOS` fill the grid below.
 
 ## Add your photo
 
