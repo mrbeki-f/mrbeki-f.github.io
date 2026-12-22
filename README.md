@@ -17,6 +17,8 @@ const VIDEOS = [
 ```
 
 - Any YouTube link works: `watch?v=`, `youtu.be/`, or `/shorts/`. Shorts open in a tall player.
+- Or use a video file instead of a link: put it in `videos/` and write `file: "videos/name.mp4", poster: "videos/name.jpg"`. Add `link:` to point the player's button somewhere (e.g. the X post).
+- Hovering a card plays it silently; clicking opens it with sound. On phones, clips play silently while they're on screen.
 - Thumbnails come from YouTube automatically.
 - Each different `format` gets its own filter button.
 - `FEATURED` videos show big at the top of the showcase; `VIDEOS` fill the grid below.
