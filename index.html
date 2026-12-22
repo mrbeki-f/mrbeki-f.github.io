@@ -7,7 +7,8 @@
 <title>Beket Fikiru · YouTube video editor</title>
 <meta name="description" content="Beket Fikiru, YouTube video editor. Long-form videos that keep people watching: selected videos and contact.">
 <meta name="theme-color" content="#E8E5DF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141414'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%23FF4F1A'/%3E%3C/svg%3E">
+<link rel="icon" href="avatar.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="avatar.jpg">
 <style>
   :root {
     --bg: #F4F2EE; --stage: #E8E5DF; --ink: #141414; --muted: #9A968E; --accent: #FF4F1A;
@@ -30,8 +31,8 @@
   header.scrolled { box-shadow: 0 1px 0 var(--hair); }
   header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; text-decoration: none; }
-  .mark { width: 28px; height: 28px; border-radius: 9px; background: var(--ink); position: relative; flex: none; }
-  .mark::after { content: ""; position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px rgba(20,20,20,.08); transition: transform .35s var(--ease); }
+  .brand:hover .avatar { transform: scale(1.06); }
   nav { display: flex; align-items: center; gap: 26px; font-size: 14.5px; }
   nav a { text-decoration: none; color: #55524C; }
   nav a:hover { color: var(--ink); }
@@ -168,10 +169,19 @@
   .filters button { border: 0; cursor: pointer; font: 500 14px var(--font); background: #ECE9E3; color: #55524C; border-radius: 999px; padding: 9px 16px; transition: background .2s ease, color .2s ease; }
   .filters button:hover { background: #E3DFD8; color: var(--ink); }
   .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-  .grid.videos { grid-template-columns: repeat(3, 1fr); margin-top: 14px; }
-  .filters:not(:empty) + .grid.videos { margin-top: 18px; }
-  .grid.videos .feat[hidden] { display: none; }
-  .grid.videos .feat { cursor: pointer; }
+  /* the lower videos: one row under the main ones, drifting slowly sideways (pauses on hover) */
+  #work { overflow-x: clip; }
+  .strip { margin: 14px calc(50% - 50vw) 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .track { display: flex; gap: 14px; width: max-content; padding: 4px 0 10px; will-change: transform; }
+  .track .feat { flex: none; width: 300px; cursor: pointer; padding: 14px 14px 18px; }
+  .track .feat .thumb { margin-bottom: 14px; }
+  .track .feat .kind, .track .feat h3 { padding: 0 6px; }
+  .track .feat h3 { margin: 6px 0 0; font-size: 16px; }
+  /* touch screens and reduced motion: a row you swipe instead */
+  .strip.swipe { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .strip.swipe::-webkit-scrollbar { display: none; }
+  .strip.swipe .track { padding-inline: max(24px, (100vw - 1120px) / 2); }
+  .strip.swipe .feat { scroll-snap-align: center; }
   .player { border: 0; padding: 0; background: var(--bg); border-radius: 24px; width: min(1000px, calc(100% - 32px)); overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); }
   .player::backdrop { background: rgba(20,20,20,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .player[open] { animation: pop .45s var(--ease); }
@@ -227,7 +237,8 @@
 
   @media (max-width: 900px) {
     .hero .wrap, .split, .install, .featured { grid-template-columns: 1fr; }
-    .grid, .grid.videos { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .track .feat { width: min(78vw, 300px); }
     .featgrid { grid-template-columns: 1fr; }
     .groups, .groups.two { grid-template-columns: 1fr; }
     nav a.hide-s { display: none; }
@@ -235,7 +246,7 @@
     .featured { padding: 14px 14px 28px; gap: 24px; }
     .featured .txt { padding: 0 12px; }
   }
-  @media (max-width: 520px) { .grid, .grid.videos { grid-template-columns: 1fr; } section { padding: 72px 0; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } section { padding: 72px 0; } }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
     html { scroll-behavior: auto; }
@@ -248,7 +259,7 @@
 <header id="top">
   <div class="wrap">
     <!-- EDIT: your name -->
-    <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Beket Fikiru</a>
+    <a class="brand" href="#"><img class="avatar" src="avatar.jpg" alt="" width="32" height="32">Beket Fikiru</a>
     <nav>
       <a class="hide-s" href="#work">Showcase</a>
       <a class="hide-s" href="#about">About</a>
@@ -364,8 +375,7 @@ const VIDEOS = [
 
     <div class="featgrid" id="featured"></div>
 
-    <div class="filters" id="filters" role="toolbar" aria-label="Filter videos"></div>
-    <div class="grid videos" id="videos"></div>
+    <div class="strip reveal" id="strip"><div class="track" id="videos"></div></div>
   </div>
 </section>
 
@@ -550,32 +560,42 @@ const VIDEOS = [
   });
   if (!feats.length) fwrap.remove();
 
-  // the rest, in the grid
+  // the rest: one row that drifts sideways and stops while you hover it
   const list = (typeof VIDEOS !== "undefined" ? VIDEOS : []).filter(ok);
-  const grid = $("videos");
+  const track = $("videos"), strip = $("strip");
+  const drift = hoverable && !calm && list.length > 2;
+  const makeCard = (v, clone) => {
+    const id = ytId(v.url), a = document.createElement("a");
+    a.className = "feat"; a.href = v.link || v.url || v.file;
+    a.setAttribute("aria-label", (v.title || "Video") + ", play");
+    if (clone) { a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; }
+    a.innerHTML = '<div class="thumb">' + (v.file ? fileScreen(v) : ytScreen(id)) + liveTag + '<span class="dur num" hidden></span></div>'
+      + '<div class="kind">' + kindOf(v) + '</div><h3>' + esc(v.title || "Untitled") + '</h3>';
+    track.append(a); wire(a, a.querySelector(".thumb"), v);
+  };
   if (!list.length) {
-    grid.innerHTML = [0, 1, 2].map(() => '<div class="feat ph"><div class="thumb"></div><div class="kind">Format · Client</div><h3>Video title</h3><p>Add videos to the VIDEOS list in index.html and they appear here.</p></div>').join("");
+    track.innerHTML = [0, 1, 2].map(() => '<div class="feat ph"><div class="thumb"></div><div class="kind">Format · Client</div><h3>Video title</h3></div>').join("");
   } else {
-    list.forEach((v, i) => {
-      const id = ytId(v.url), a = document.createElement("a");
-      a.className = "feat reveal"; a.href = v.link || v.url || v.file; a.style.setProperty("--d", (i % 3) * .06 + "s"); a.dataset.format = v.format || "";
-      a.setAttribute("aria-label", (v.title || "Video") + ", play");
-      a.innerHTML = '<div class="thumb">' + (v.file ? fileScreen(v) : ytScreen(id)) + liveTag + '<span class="dur num" hidden></span></div>'
-        + '<div class="kind">' + kindOf(v) + '</div><h3>' + esc(v.title || "Untitled") + '</h3>';
-      grid.append(a); wire(a, a.querySelector(".thumb"), v);
-    });
-    const formats = [...new Set(list.map(v => v.format).filter(Boolean))];
-    if (formats.length > 1) {
-      const bar = $("filters");
-      ["All", ...formats].forEach((f, i) => {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = f; b.setAttribute("aria-pressed", i === 0);
-        b.onclick = () => {
-          bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-          grid.querySelectorAll(".feat").forEach(c => { c.hidden = f !== "All" && c.dataset.format !== f; });
-        };
-        bar.append(b);
-      });
-    }
+    list.forEach(v => makeCard(v));
+    if (drift) list.forEach(v => makeCard(v, true));   // a second copy makes the loop seamless
+  }
+  if (!drift) strip.classList.add("swipe");
+  else {
+    let x = 0, speed = 0, target = 34, last = 0, onScreen = false, raf = 0;   // px per second
+    const tick = now => {
+      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      speed += (target - speed) * Math.min(1, dt * 4);                       // ease in and out of the pause
+      x -= speed * dt;
+      const half = track.scrollWidth / 2;
+      if (-x >= half) x += half;
+      track.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+      raf = onScreen || speed > .5 ? requestAnimationFrame(tick) : 0;
+    };
+    const go = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+    strip.addEventListener("mouseenter", () => { target = 0; });
+    strip.addEventListener("mouseleave", () => { target = 34; go(); });
+    player.addEventListener("close", () => { if (!strip.matches(":hover")) target = 34; go(); });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) go(); }).observe(strip);
   }
 
   // fade content up as it comes into view
