@@ -508,10 +508,17 @@ const VIDEOS = [
     let timer = 0, el = null;
     const start = () => {
       card.classList.add("playing");
-      if (v.file) { el = el || screen.querySelector("video.prev"); el.currentTime = 0; el.play().catch(() => {}); return; }
+      if (v.file) {
+        el = el || screen.querySelector("video.prev");
+        el.muted = true; el.defaultMuted = true; el.playsInline = true; el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", "");
+        if (el.preload === "none") el.preload = "auto";
+        el.currentTime = 0;
+        el.play().catch(() => card.classList.remove("playing"));   // e.g. iPhone Low Power Mode blocks it: keep the poster
+        return;
+      }
       const id = ytId(v.url); if (!id || el) return;
       el = document.createElement("iframe"); el.className = "prev"; el.tabIndex = -1; el.setAttribute("aria-hidden", "true");
-      el.allow = "autoplay; encrypted-media";
+      el.allow = "autoplay; encrypted-media"; el.setAttribute("playsinline", "");
       el.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&controls=0&loop=1&playlist=" + id + "&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&cc_load_policy=0";
       el.style.transition = "opacity .5s ease 1s"; screen.append(el);
     };
@@ -525,8 +532,8 @@ const VIDEOS = [
       card.addEventListener("mouseleave", stop);
       card.addEventListener("focus", () => { timer = setTimeout(start, 120); });
       card.addEventListener("blur", stop);
-    } else if (v.file && "IntersectionObserver" in window && !calm) {
-      // phones: play silently while the card is mostly on screen
+    } else if ("IntersectionObserver" in window && !calm) {
+      // phones: every card (X clips and YouTube) plays silently while it is mostly on screen
       new IntersectionObserver(([e]) => e.intersectionRatio > .6 ? start() : stop(), { threshold: [0, .6, 1] }).observe(card);
     }
   }
